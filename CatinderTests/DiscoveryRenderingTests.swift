@@ -5,7 +5,7 @@ import UIKit
 final class DiscoveryRenderingTests: XCTestCase {
     @MainActor
     func testLoadingHidesCatAndDisablesActions() async throws {
-        let controller = DiscoveryViewController()
+        let controller = DiscoveryViewController(service: RenderingOnlyCatService(), automaticallyLoads: false)
         controller.loadViewIfNeeded()
 
         let indicator = try XCTUnwrap(element("cat.loading", in: controller.view) as? UIActivityIndicatorView)
@@ -34,7 +34,7 @@ final class DiscoveryRenderingTests: XCTestCase {
 
     @MainActor
     func testLoadedRendersFixtureAndAccessibilityValue() async throws {
-        let controller = DiscoveryViewController()
+        let controller = DiscoveryViewController(service: RenderingOnlyCatService(), automaticallyLoads: false)
         controller.loadViewIfNeeded()
         let cat = FixtureCatService.cats[1]
         controller.render(.loaded(cat))
@@ -65,7 +65,7 @@ final class DiscoveryRenderingTests: XCTestCase {
 
     @MainActor
     func testErrorShowsOnlyRetryActionAndClearsPreviousCat() async throws {
-        let controller = DiscoveryViewController()
+        let controller = DiscoveryViewController(service: RenderingOnlyCatService(), automaticallyLoads: false)
         controller.loadViewIfNeeded()
         controller.render(.loaded(FixtureCatService.cats[0]))
         controller.render(.error)
@@ -99,5 +99,13 @@ final class DiscoveryRenderingTests: XCTestCase {
             if let match = element(identifier, in: subview) { return match }
         }
         return nil
+    }
+}
+
+@MainActor
+private struct RenderingOnlyCatService: CatService {
+    func nextCat(breedID: String?) async throws -> Cat {
+        XCTFail("Rendering tests must not request cats")
+        throw FixtureFailure.unavailable
     }
 }

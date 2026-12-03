@@ -3,6 +3,18 @@ import SnapKit
 
 final class DiscoveryViewController: UIViewController {
     private(set) var state: DiscoveryState = .loading
+    private let loader: DiscoveryLoader
+    private let automaticallyLoads: Bool
+
+    init(service: any CatService, automaticallyLoads: Bool = true) {
+        self.loader = DiscoveryLoader(service: service)
+        self.automaticallyLoads = automaticallyLoads
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) is not supported")
+    }
 
     private let scrollView = UIScrollView()
     private let stackView: UIStackView = {
@@ -113,6 +125,28 @@ final class DiscoveryViewController: UIViewController {
         view.backgroundColor = .systemBackground
         setupUI()
         render(state)
+        setupActions()
+        if automaticallyLoads {
+            requestCat()
+        }
+    }
+
+    private func setupActions() {
+        nextButton.addAction(UIAction { [weak self] _ in
+            guard let self, case .loaded = self.state else { return }
+            self.requestCat()
+        }, for: .touchUpInside)
+
+        retryButton.addAction(UIAction { [weak self] _ in
+            guard let self, case .error = self.state else { return }
+            self.requestCat()
+        }, for: .touchUpInside)
+    }
+
+    private func requestCat() {
+        loader.request { [weak self] state in
+            self?.render(state)
+        }
     }
 
     private func setupUI() {

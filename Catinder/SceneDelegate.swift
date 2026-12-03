@@ -10,7 +10,9 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     ) {
         guard let windowScene = scene as? UIWindowScene else { return }
 
-        let discoveryViewController = DiscoveryViewController()
+        let scenario = ProcessInfo.processInfo.environment["CATINDER_SCENARIO"]
+        let service = FixtureCatService(failFirst: scenario == "fail-first")
+        let discoveryViewController = DiscoveryViewController(service: service)
         discoveryViewController.tabBarItem = UITabBarItem(
             title: "Discovery",
             image: UIImage(systemName: "magnifyingglass"),
