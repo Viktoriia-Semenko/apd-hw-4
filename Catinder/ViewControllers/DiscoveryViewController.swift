@@ -1,0 +1,30 @@
+import UIKit
+import SnapKit
+
+final class DiscoveryViewController: UIViewController {
+    private let titleLabel: UILabel = {
+        let label = UILabel()
+        label.text = "Discovery Screen"
+        label.font = .preferredFont(forTextStyle: .title1)
+        label.textColor = .label
+        label.textAlignment = .center
+        label.numberOfLines = 0
+        label.adjustsFontForContentSizeCategory = true
+        return label
+    }()
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .systemBackground
+        setupUI()
+    }
+
+    private func setupUI() {
+        view.addSubview(titleLabel)
+
+        titleLabel.snp.makeConstraints { make in
+            make.leading.trailing.equalTo(view.safeAreaLayoutGuide).inset(16)
+            make.centerY.equalTo(view.safeAreaLayoutGuide.snp.centerY)
+        }
+    }
+}

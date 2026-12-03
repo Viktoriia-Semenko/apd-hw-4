@@ -9,23 +9,33 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         options connectionOptions: UIScene.ConnectionOptions
     ) {
         guard let windowScene = scene as? UIWindowScene else { return }
+
+        let discoveryViewController = DiscoveryViewController()
+        discoveryViewController.tabBarItem = UITabBarItem(
+            title: "Discovery",
+            image: UIImage(systemName: "magnifyingglass"),
+            tag: 0
+        )
+        discoveryViewController.tabBarItem.accessibilityIdentifier = "nav.discovery"
+
+        let favoritesViewController = FavoritesViewController()
+        favoritesViewController.tabBarItem = UITabBarItem(
+            title: "Favorites",
+            image: UIImage(systemName: "heart"),
+            tag: 1
+        )
+        favoritesViewController.tabBarItem.accessibilityIdentifier = "nav.favorites"
+
+        let tabBarController = UITabBarController()
+        tabBarController.setViewControllers(
+            [discoveryViewController, favoritesViewController],
+            animated: false
+        )
+        tabBarController.selectedIndex = 0
+
         let window = UIWindow(windowScene: windowScene)
-        let controller = UIViewController()
-        controller.view.backgroundColor = .systemBackground
-        controller.view.accessibilityIdentifier = "hw4Starter"
-        let label = UILabel()
-        label.text = "HW4 Starter"
-        label.font = .preferredFont(forTextStyle: .title1)
-        label.textAlignment = .center
-        label.accessibilityIdentifier = "HW4 Starter"
-        controller.view.addSubview(label)
-        label.translatesAutoresizingMaskIntoConstraints = false
-        NSLayoutConstraint.activate([
-            label.centerXAnchor.constraint(equalTo: controller.view.centerXAnchor),
-            label.centerYAnchor.constraint(equalTo: controller.view.centerYAnchor)
-        ])
-        window.rootViewController = UINavigationController(rootViewController: controller)
-        window.makeKeyAndVisible()
+        window.rootViewController = tabBarController
         self.window = window
+        window.makeKeyAndVisible()
     }
 }
