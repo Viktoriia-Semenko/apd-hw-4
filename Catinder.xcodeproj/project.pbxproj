@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		42AAB40F30C1EB7500EA2996 /* SnapKit in Frameworks */ = {isa = PBXBuildFile; productRef = 42AAB40E30C1EB7500EA2996 /* SnapKit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -55,6 +56,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				42AAB40F30C1EB7500EA2996 /* SnapKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -115,6 +117,7 @@
 			);
 			name = Catinder;
 			packageProductDependencies = (
+				42AAB40E30C1EB7500EA2996 /* SnapKit */,
 			);
 			productName = Catinder;
 			productReference = A4A65BCA307F60EF00D6717F /* Catinder.app */;
@@ -199,6 +202,7 @@
 			mainGroup = A4A65BC1307F60EF00D6717F;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				42AAB40D30C1EB7500EA2996 /* XCRemoteSwiftPackageReference "SnapKit" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = A4A65BCB307F60EF00D6717F /* Products */;
@@ -584,9 +588,24 @@
 		};
 /* End XCConfigurationList section */
 
+/* Begin XCRemoteSwiftPackageReference section */
+		42AAB40D30C1EB7500EA2996 /* XCRemoteSwiftPackageReference "SnapKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/SnapKit/SnapKit.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 6.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
 
-
-
+/* Begin XCSwiftPackageProductDependency section */
+		42AAB40E30C1EB7500EA2996 /* SnapKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 42AAB40D30C1EB7500EA2996 /* XCRemoteSwiftPackageReference "SnapKit" */;
+			productName = SnapKit;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A4A65BC2307F60EF00D6717F /* Project object */;
 }
