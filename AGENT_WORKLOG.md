@@ -1,3 +1,8 @@
 # Agent worklog
 
-Record prompts, decisions, reviews, and verification.
+**AI tool:** ChatGPT (GPT-6.2)
+
+| Date | Tool / model | Task or recommendation | My review and decision | Evidence |
+| --- | --- | --- | --- | --- |
+| 2026-12-03 | ChatGPT (GPT-6.2) | **Review question:** How should `NavigationUITests` locate the Discovery and Favorites tabs reliably without depending on their displayed titles? ChatGPT recommended using the required accessibility identifiers (`nav.discovery` and `nav.favorites`), querying `app.buttons`, and waiting for the elements with `waitForExistence(timeout:)`. | I retained this approach in the supplied implementation and verified that XCTest could locate and interact with both tabs on the iPhone 17 simulator. | `Catinder/SceneDelegate.swift`; `CatinderUITests/NavigationUITests.swift` — `testDiscoveryIsInitiallySelectedAndTabsCanBeSwitched`. |
+| 2026-12-03 | ChatGPT (GPT-6.2) | **Review question:** How should `testDiscoveryIsInitiallySelectedAndTabsCanBeSwitched` verify the initial tab and switching between screens? ChatGPT recommended checking `isSelected` and `isHittable`, tapping Favorites, then returning to Discovery and verifying the selection state after each transition. | I kept the supplied navigation test and ran it locally. It passed, confirming the initial Discovery selection and switching in both directions. | `CatinderUITests/NavigationUITests.swift`; local XCTest output - test passed in 9.945 seconds. |
