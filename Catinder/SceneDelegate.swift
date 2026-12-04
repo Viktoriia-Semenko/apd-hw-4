@@ -12,7 +12,10 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
         let scenario = ProcessInfo.processInfo.environment["CATINDER_SCENARIO"]
         let service = FixtureCatService(failFirst: scenario == "fail-first")
-        let favoritesStore = FavoritesStore()
+        let favoritesStore = FavoritesStore(
+            defaults: .standard,
+            reset: ProcessInfo.processInfo.environment["CATINDER_RESET"] == "1"
+        )
         let discoveryViewController = DiscoveryViewController(
             service: service,
             favoritesStore: favoritesStore
