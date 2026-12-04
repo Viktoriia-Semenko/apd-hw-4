@@ -130,6 +130,46 @@ final class DiscoveryRenderingTests: XCTestCase {
     }
 
     @MainActor
+    func testFavoriteAppearanceTracksCurrentCatAndSharedStore() async throws {
+        let store = FavoritesStore()
+        let controller = DiscoveryViewController(
+            service: RenderingOnlyCatService(),
+            favoritesStore: store,
+            automaticallyLoads: false
+        )
+        controller.loadViewIfNeeded()
+        let milo = FixtureCatService.cats[0]
+        let luna = FixtureCatService.cats[1]
+        let favorite = try XCTUnwrap(element("cat.favorite", in: controller.view) as? UIButton)
+
+        controller.render(.loaded(milo))
+        XCTAssertEqual(favorite.configuration?.title, "Favorite")
+        XCTAssertEqual(favorite.configuration?.image, UIImage(systemName: "heart"))
+        favorite.sendActions(for: .touchUpInside)
+        XCTAssertEqual(favorite.configuration?.title, "Favorited")
+        XCTAssertEqual(favorite.configuration?.image, UIImage(systemName: "heart.fill"))
+        XCTAssertEqual(favorite.configuration?.baseForegroundColor, UIColor.systemRed)
+        XCTAssertEqual(favorite.accessibilityValue, "Saved")
+        XCTAssertTrue(favorite.isEnabled)
+        favorite.sendActions(for: .touchUpInside)
+        XCTAssertEqual(store.cats, [milo])
+
+        controller.render(.loaded(luna))
+        XCTAssertEqual(favorite.configuration?.title, "Favorite")
+        XCTAssertEqual(favorite.configuration?.image, UIImage(systemName: "heart"))
+        controller.render(.loaded(milo))
+        XCTAssertEqual(favorite.configuration?.title, "Favorited")
+
+        store.remove(id: milo.id)
+        controller.beginAppearanceTransition(true, animated: false)
+        controller.endAppearanceTransition()
+        XCTAssertEqual(favorite.configuration?.title, "Favorite")
+        XCTAssertEqual(favorite.configuration?.image, UIImage(systemName: "heart"))
+        XCTAssertEqual(favorite.accessibilityValue, "Not saved")
+        XCTAssertEqual(controller.state, .loaded(milo))
+    }
+
+    @MainActor
     private func element(_ identifier: String, in view: UIView) -> UIView? {
         if view.accessibilityIdentifier == identifier { return view }
         for subview in view.subviews {

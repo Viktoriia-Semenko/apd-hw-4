@@ -137,6 +137,11 @@ final class DiscoveryViewController: UIViewController {
         }
     }
 
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        updateFavoriteAppearance()
+    }
+
     private func setupActions() {
         nextButton.addAction(UIAction { [weak self] _ in
             guard let self, case .loaded = self.state else { return }
@@ -146,6 +151,7 @@ final class DiscoveryViewController: UIViewController {
         favoriteButton.addAction(UIAction { [weak self] _ in
             guard let self, case .loaded(let cat) = self.state else { return }
             self.favoritesStore.add(cat)
+            self.updateFavoriteAppearance()
         }, for: .touchUpInside)
 
         retryButton.addAction(UIAction { [weak self] _ in
@@ -234,6 +240,19 @@ final class DiscoveryViewController: UIViewController {
             errorLabel.isHidden = false
             setAction(retryButton, available: true)
         }
+        updateFavoriteAppearance()
+    }
+
+    private func updateFavoriteAppearance() {
+        guard case .loaded(let cat) = state else { return }
+        let isFavorite = favoritesStore.cats.contains { $0.id == cat.id }
+        var configuration = favoriteButton.configuration
+        configuration?.title = isFavorite ? "Favorited" : "Favorite"
+        configuration?.image = UIImage(systemName: isFavorite ? "heart.fill" : "heart")
+        configuration?.baseForegroundColor = isFavorite ? .systemRed : .systemBlue
+        favoriteButton.configuration = configuration
+        favoriteButton.accessibilityLabel = isFavorite ? "Favorited" : "Favorite"
+        favoriteButton.accessibilityValue = isFavorite ? "Saved" : "Not saved"
     }
 
     private func setAction(_ button: UIButton, available: Bool) {
