@@ -12,13 +12,15 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
         let scenario = ProcessInfo.processInfo.environment["CATINDER_SCENARIO"]
         let service = FixtureCatService(failFirst: scenario == "fail-first")
+        let reset = ProcessInfo.processInfo.environment["CATINDER_RESET"] == "1"
         let favoritesStore = FavoritesStore(
             defaults: .standard,
-            reset: ProcessInfo.processInfo.environment["CATINDER_RESET"] == "1"
+            reset: reset
         )
         let discoveryViewController = DiscoveryViewController(
             service: service,
-            favoritesStore: favoritesStore
+            favoritesStore: favoritesStore,
+            breedFilterStore: BreedFilterStore(defaults: .standard, reset: reset)
         )
         discoveryViewController.tabBarItem = UITabBarItem(
             title: "Discovery",

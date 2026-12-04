@@ -19,18 +19,18 @@ For accessibility, I will add the required identifiers, accessibility values, me
 ## Milestones
 
 - [x] Create and clone the repository, verify the Xcode environment, and run the starter tests.
-- [ ] Configure SnapKit and create the Discovery and Favorites screens with tab bar navigation.
-- [ ] Implement Discovery loading, success, and error states.
-- [ ] Implement asynchronous cat loading, Next, and Retry using the existing fixture service.
-- [ ] Create a shared `FavoritesStore` with duplicate prevention, insertion order, and removal.
-- [ ] Build the Favorites screen using `UITableView`, including an empty state and removal buttons.
-- [ ] Implement local persistence and handle the launch environment variables.
-- [ ] Add all required accessibility identifiers and values.
-- [ ] Add meaningful unit and UI tests, including failure recovery and persistence cases.
-- [ ] Implement the optional breed filtering functionality after the base requirements are complete.
-- [ ] Run local verification and review GitHub Actions results.
-- [ ] Review the final Git diff, documentation, and submission evidence.
-- [ ] Complete `AGENT_WORKLOG.md` with AI tool usage, reviewed recommendations, local test results, and GitHub Actions evidence.
+- [x] Configure SnapKit and create the Discovery and Favorites screens with tab bar navigation.
+- [x] Implement Discovery loading, success, and error states.
+- [x] Implement asynchronous cat loading, Next, and Retry using the existing fixture service.
+- [x] Create a shared `FavoritesStore` with duplicate prevention, insertion order, and removal.
+- [x] Build the Favorites screen using `UITableView`, including an empty state and removal buttons.
+- [x] Implement local persistence and handle the launch environment variables.
+- [x] Add all required accessibility identifiers and values.
+- [x] Add meaningful unit and UI tests, including failure recovery and persistence cases.
+- [x] Implement the optional breed filtering functionality after the base requirements are complete.
+- [x] Run local verification and review GitHub Actions results.
+- [x] Review the final Git diff, documentation, and submission evidence.
+- [x] Complete `AGENT_WORKLOG.md` with AI tool usage, reviewed recommendations, local test results, and GitHub Actions evidence.
 
 ## Verification Plan
 

@@ -6,15 +6,18 @@ final class DiscoveryViewController: UIViewController {
     private let loader: DiscoveryLoader
     private let favoritesStore: FavoritesStore
     private let automaticallyLoads: Bool
+    private var breedFilterStore: BreedFilterStore
 
     init(
         service: any CatService,
         favoritesStore: FavoritesStore,
-        automaticallyLoads: Bool = true
+        automaticallyLoads: Bool = true,
+        breedFilterStore: BreedFilterStore = BreedFilterStore()
     ) {
         self.loader = DiscoveryLoader(service: service)
         self.favoritesStore = favoritesStore
         self.automaticallyLoads = automaticallyLoads
+        self.breedFilterStore = breedFilterStore
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -41,6 +44,22 @@ final class DiscoveryViewController: UIViewController {
         label.accessibilityTraits.insert(.header)
         return label
     }()
+
+    private let selectionLabel: UILabel = {
+        let label = UILabel()
+        label.font = .preferredFont(forTextStyle: .subheadline)
+        label.adjustsFontForContentSizeCategory = true
+        label.textColor = .secondaryLabel
+        label.numberOfLines = 0
+        label.isAccessibilityElement = true
+        label.accessibilityIdentifier = "breed.selection"
+        label.accessibilityLabel = "Selected breed"
+        return label
+    }()
+
+    private let filterRow = UIView()
+
+    private var filterButtons: [BreedFilter: UIButton] = [:]
 
     private let loadingIndicator: UIActivityIndicatorView = {
         let indicator = UIActivityIndicatorView(style: .large)
@@ -161,17 +180,91 @@ final class DiscoveryViewController: UIViewController {
     }
 
     private func requestCat() {
-        loader.request { [weak self] state in
+        loader.request(breedID: breedFilterStore.selection.breedID) { [weak self] state in
             self?.render(state)
+        }
+    }
+
+    private func selectBreed(_ filter: BreedFilter) {
+        guard !loader.isLoading else { return }
+        if case .loading = state { return }
+        breedFilterStore.select(filter)
+        requestCat()
+    }
+
+    private func setupFilters() {
+        var previousButton: UIButton?
+        for filter in BreedFilter.allCases {
+            let button = UIButton(type: .system)
+            var configuration = UIButton.Configuration.tinted()
+            configuration.title = filter.title
+            configuration.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 4, bottom: 8, trailing: 4)
+            button.configuration = configuration
+            button.isAccessibilityElement = true
+            button.accessibilityIdentifier = "breed.\(filter.rawValue)"
+            button.accessibilityLabel = filter.title
+            button.addAction(UIAction { [weak self] _ in
+                self?.selectBreed(filter)
+            }, for: .touchUpInside)
+            filterRow.addSubview(button)
+            button.snp.makeConstraints { make in
+                make.top.bottom.equalToSuperview()
+                if let previousButton {
+                    make.leading.equalTo(previousButton.snp.trailing).offset(8)
+                    make.width.equalTo(previousButton)
+                } else {
+                    make.leading.equalToSuperview()
+                }
+            }
+            filterButtons[filter] = button
+            previousButton = button
+        }
+        previousButton?.snp.makeConstraints { make in
+            make.trailing.equalToSuperview()
+        }
+        filterRow.snp.makeConstraints { make in
+            make.height.greaterThanOrEqualTo(44)
+        }
+    }
+
+    private func updateFilterAppearance() {
+        let selection = breedFilterStore.selection
+        selectionLabel.text = "Breed: \(selection.title)"
+        selectionLabel.accessibilityValue = selection.rawValue
+        let available: Bool
+        if case .loading = state {
+            available = false
+        } else {
+            available = true
+        }
+        for (filter, button) in filterButtons {
+            let selected = filter == selection
+            var configuration = selected ? UIButton.Configuration.filled() : .tinted()
+            configuration.title = filter.title
+            configuration.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 4, bottom: 8, trailing: 4)
+            button.configuration = configuration
+            button.titleLabel?.adjustsFontForContentSizeCategory = true
+            button.isEnabled = available
+            var traits: UIAccessibilityTraits = .button
+            if selected {
+                traits.insert(.selected)
+            }
+            if !available {
+                traits.insert(.notEnabled)
+            }
+            button.accessibilityTraits = traits
         }
     }
 
     private func setupUI() {
         view.addSubview(scrollView)
         scrollView.addSubview(stackView)
+        setupFilters()
 
         let components: [UIView] = [
             titleLabel,
+            selectionLabel,
+            filterRow,
             loadingIndicator,
             catImageView,
             nameLabel,
@@ -240,6 +333,7 @@ final class DiscoveryViewController: UIViewController {
             errorLabel.isHidden = false
             setAction(retryButton, available: true)
         }
+        updateFilterAppearance()
         updateFavoriteAppearance()
     }
 
