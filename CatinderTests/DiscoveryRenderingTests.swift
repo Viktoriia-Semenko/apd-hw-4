@@ -5,7 +5,11 @@ import UIKit
 final class DiscoveryRenderingTests: XCTestCase {
     @MainActor
     func testLoadingHidesCatAndDisablesActions() async throws {
-        let controller = DiscoveryViewController(service: RenderingOnlyCatService(), automaticallyLoads: false)
+        let controller = DiscoveryViewController(
+            service: RenderingOnlyCatService(),
+            favoritesStore: FavoritesStore(),
+            automaticallyLoads: false
+        )
         controller.loadViewIfNeeded()
 
         let indicator = try XCTUnwrap(element("cat.loading", in: controller.view) as? UIActivityIndicatorView)
@@ -34,7 +38,11 @@ final class DiscoveryRenderingTests: XCTestCase {
 
     @MainActor
     func testLoadedRendersFixtureAndAccessibilityValue() async throws {
-        let controller = DiscoveryViewController(service: RenderingOnlyCatService(), automaticallyLoads: false)
+        let controller = DiscoveryViewController(
+            service: RenderingOnlyCatService(),
+            favoritesStore: FavoritesStore(),
+            automaticallyLoads: false
+        )
         controller.loadViewIfNeeded()
         let cat = FixtureCatService.cats[1]
         controller.render(.loaded(cat))
@@ -65,7 +73,11 @@ final class DiscoveryRenderingTests: XCTestCase {
 
     @MainActor
     func testErrorShowsOnlyRetryActionAndClearsPreviousCat() async throws {
-        let controller = DiscoveryViewController(service: RenderingOnlyCatService(), automaticallyLoads: false)
+        let controller = DiscoveryViewController(
+            service: RenderingOnlyCatService(),
+            favoritesStore: FavoritesStore(),
+            automaticallyLoads: false
+        )
         controller.loadViewIfNeeded()
         controller.render(.loaded(FixtureCatService.cats[0]))
         controller.render(.error)
@@ -90,6 +102,31 @@ final class DiscoveryRenderingTests: XCTestCase {
             XCTAssertTrue(button.isHidden)
             XCTAssertFalse(button.isEnabled)
         }
+    }
+
+    @MainActor
+    func testFavoriteActionSavesCurrentCatWithoutAdvancingOrDuplicating() async throws {
+        let store = FavoritesStore()
+        let controller = DiscoveryViewController(
+            service: RenderingOnlyCatService(),
+            favoritesStore: store,
+            automaticallyLoads: false
+        )
+        controller.loadViewIfNeeded()
+        let cat = FixtureCatService.cats[0]
+        controller.render(.loaded(cat))
+
+        let favorite = try XCTUnwrap(element("cat.favorite", in: controller.view) as? UIButton)
+        favorite.sendActions(for: .touchUpInside)
+        favorite.sendActions(for: .touchUpInside)
+
+        XCTAssertEqual(store.cats, [cat])
+        XCTAssertEqual(controller.state, .loaded(cat))
+
+        controller.render(.loading)
+        favorite.sendActions(for: .touchUpInside)
+        XCTAssertEqual(store.cats, [cat])
+        XCTAssertEqual(controller.state, .loading)
     }
 
     @MainActor

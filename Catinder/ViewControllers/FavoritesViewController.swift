@@ -2,6 +2,17 @@ import UIKit
 import SnapKit
 
 final class FavoritesViewController: UIViewController {
+    private let store: FavoritesStore
+
+    init(store: FavoritesStore) {
+        self.store = store
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) is not supported")
+    }
+
     private let titleLabel: UILabel = {
         let label = UILabel()
         label.text = "Favorites Screen"

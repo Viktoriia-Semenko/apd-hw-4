@@ -12,7 +12,11 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
         let scenario = ProcessInfo.processInfo.environment["CATINDER_SCENARIO"]
         let service = FixtureCatService(failFirst: scenario == "fail-first")
-        let discoveryViewController = DiscoveryViewController(service: service)
+        let favoritesStore = FavoritesStore()
+        let discoveryViewController = DiscoveryViewController(
+            service: service,
+            favoritesStore: favoritesStore
+        )
         discoveryViewController.tabBarItem = UITabBarItem(
             title: "Discovery",
             image: UIImage(systemName: "magnifyingglass"),
@@ -20,7 +24,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         )
         discoveryViewController.tabBarItem.accessibilityIdentifier = "nav.discovery"
 
-        let favoritesViewController = FavoritesViewController()
+        let favoritesViewController = FavoritesViewController(store: favoritesStore)
         favoritesViewController.tabBarItem = UITabBarItem(
             title: "Favorites",
             image: UIImage(systemName: "heart"),

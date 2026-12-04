@@ -4,10 +4,16 @@ import SnapKit
 final class DiscoveryViewController: UIViewController {
     private(set) var state: DiscoveryState = .loading
     private let loader: DiscoveryLoader
+    private let favoritesStore: FavoritesStore
     private let automaticallyLoads: Bool
 
-    init(service: any CatService, automaticallyLoads: Bool = true) {
+    init(
+        service: any CatService,
+        favoritesStore: FavoritesStore,
+        automaticallyLoads: Bool = true
+    ) {
         self.loader = DiscoveryLoader(service: service)
+        self.favoritesStore = favoritesStore
         self.automaticallyLoads = automaticallyLoads
         super.init(nibName: nil, bundle: nil)
     }
@@ -135,6 +141,11 @@ final class DiscoveryViewController: UIViewController {
         nextButton.addAction(UIAction { [weak self] _ in
             guard let self, case .loaded = self.state else { return }
             self.requestCat()
+        }, for: .touchUpInside)
+
+        favoriteButton.addAction(UIAction { [weak self] _ in
+            guard let self, case .loaded(let cat) = self.state else { return }
+            self.favoritesStore.add(cat)
         }, for: .touchUpInside)
 
         retryButton.addAction(UIAction { [weak self] _ in
